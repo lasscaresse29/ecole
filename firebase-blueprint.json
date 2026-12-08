@@ -1,0 +1,743 @@
+{
+  "entities": {
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Explicitly appointed administrator record keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII user profile with immediate active role access and customizable permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "assistant_director", "secretary", "teacher", "accountant", "staff", "guardian", "pending"]
+        },
+        "requestedRole": {
+          "type": "string",
+          "enum": ["مدير مساعد", "سكرتارية", "معلم", "محاسب", "مشرف", "وكيل", "ولي أمر"]
+        },
+        "status": { "type": "string", "enum": ["pending", "approved", "suspended"] },
+        "permissions": { "type": "array" },
+        "assignedGrades": { "type": "array" },
+        "assignedSubjects": { "type": "array" },
+        "assignedSections": { "type": "array" },
+        "childName": { "type": "string", "maxLength": 100 },
+        "childGrade": {
+          "type": "string",
+          "enum": [
+            "الروضة",
+            "الأول الابتدائي",
+            "الثاني الابتدائي",
+            "الثالث الابتدائي",
+            "الرابع الابتدائي",
+            "الخامس الابتدائي",
+            "السادس الابتدائي",
+            "الأول الإعدادي",
+            "الثاني الإعدادي",
+            "الثالث الإعدادي",
+            "الرابع الإعدادي"
+          ]
+        },
+        "childAge": { "type": "number" },
+        "linkedStudentIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLoginAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "requestedRole", "status", "createdAt", "lastLoginAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record containing user email, phone number, region, city, and location.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "region": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 250 },
+        "locationLat": { "type": "number" },
+        "locationLng": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "SchoolInfoDoc": {
+      "title": "SchoolInfoDoc",
+      "description": "Core school configuration, branding, cover image, typography defaults, location, logo, currency (CFA), academic year, and semesters.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "maxLength": 100 },
+        "appSubtitle": { "type": "string", "maxLength": 160 },
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "academicYear": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "semester": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "semestersList": { "type": "array" },
+        "principalName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "currency": { "type": "string", "maxLength": 20 },
+        "schoolPhone": { "type": "string", "maxLength": 30 },
+        "schoolLogo": { "type": "string", "maxLength": 200000 },
+        "coverImage": { "type": "string", "maxLength": 350000 },
+        "defaultAccent": { "type": "string", "maxLength": 30 },
+        "defaultFont": { "type": "string", "maxLength": 30 },
+        "fontScale": { "type": "string", "enum": ["normal", "comfortable", "large"] },
+        "schoolLat": { "type": "number" },
+        "schoolLng": { "type": "number" },
+        "schoolAddress": { "type": "string", "maxLength": 250 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["schoolName", "academicYear", "semester", "principalName", "city", "updatedAt", "updatedBy"]
+    },
+    "StudentDoc": {
+      "title": "StudentDoc",
+      "description": "Enrolled student record with bilingual names, birth details, photo, and guardian link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "registrationNumber": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameFr": { "type": "string", "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "birthDate": { "type": "string", "maxLength": 10 },
+        "birthPlace": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 250 },
+        "grade": {
+          "type": "string",
+          "enum": [
+            "الروضة",
+            "الأول الابتدائي",
+            "الثاني الابتدائي",
+            "الثالث الابتدائي",
+            "الرابع الابتدائي",
+            "الخامس الابتدائي",
+            "السادس الابتدائي",
+            "الأول الإعدادي",
+            "الثاني الإعدادي",
+            "الثالث الإعدادي",
+            "الرابع الإعدادي"
+          ]
+        },
+        "section": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "age": { "type": "number" },
+        "region": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 250 },
+        "guardianName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "guardianPhone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "guardianUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["نشط", "متفوق", "يحتاج متابعة"] },
+        "tuitionTotal": { "type": "number" },
+        "tuitionPaid": { "type": "number" },
+        "enrolledAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "name", "grade", "section", "guardianName", "guardianPhone", "status", "tuitionTotal", "tuitionPaid", "enrolledAt", "updatedAt", "createdBy"]
+    },
+    "AttendanceEntryDoc": {
+      "title": "AttendanceEntryDoc",
+      "description": "Daily attendance status entry for a student on a specific date.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "guardianUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["حاضر", "غائب", "متأخر", "بعذر"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["date", "studentId", "status", "updatedAt", "updatedBy"]
+    },
+    "TeacherAttendanceEntryDoc": {
+      "title": "TeacherAttendanceEntryDoc",
+      "description": "Daily attendance status entry for a teacher on a specific date.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "teacherId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["حاضر", "غائب", "متأخر", "بعذر"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["date", "teacherId", "status", "updatedAt", "updatedBy"]
+    },
+    "GradeDoc": {
+      "title": "GradeDoc",
+      "description": "Religious and non-religious subject assessment scores per student and semester.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "subject": {
+          "type": "string",
+          "enum": [
+            "القرآن الكريم",
+            "التلاوة",
+            "تجويد",
+            "التربية الإسلامية",
+            "الفقه",
+            "العقيدة",
+            "السيرة",
+            "الحديث",
+            "الفقه والعقيدة",
+            "السيرة والحديث",
+            "قراءة",
+            "نصوص",
+            "نحو",
+            "صرف",
+            "إملاء",
+            "تعبير",
+            "إنتاج الكتابي",
+            "الأدب",
+            "خط",
+            "نشيد",
+            "رسم",
+            "الرياضيات",
+            "اللغة الفرنسية",
+            "اللغة الإنجليزية",
+            "التاريخ",
+            "الجغرافيا",
+            "التاريخ والجغرافيا",
+            "الحاسب الآلي",
+            "اللغة العربية",
+            "العلوم والفيزياء",
+            "الفيزياء"
+          ]
+        },
+        "semester": { "type": "string", "maxLength": 60 },
+        "quiz": { "type": "number" },
+        "midterm": { "type": "number" },
+        "final": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "updatedByName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "studentId", "subject", "quiz", "midterm", "final", "updatedAt", "updatedBy"]
+    },
+    "ReportCardDoc": {
+      "title": "ReportCardDoc",
+      "description": "Official student grade report card dispatched to the student's guardian.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "studentGrade": { "type": "string", "maxLength": 40 },
+        "studentSection": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "enrolledAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "guardianUid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "guardianName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "guardianPhone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "academicYear": { "type": "string", "maxLength": 40 },
+        "semester": { "type": "string", "maxLength": 60 },
+        "termTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subjects": { "type": "array" },
+        "totalScore": { "type": "number" },
+        "averagePct": { "type": "number" },
+        "weightedAverage": { "type": "number" },
+        "scaleType": { "type": "string", "enum": ["100", "20"] },
+        "rank": { "type": "number" },
+        "overallLabel": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "approvalStatus": { "type": "string", "enum": ["draft", "reviewed", "approved"] },
+        "reviewedByName": { "type": "string", "maxLength": 100 },
+        "reviewedAtLabel": { "type": "string", "maxLength": 40 },
+        "approvedByName": { "type": "string", "maxLength": 100 },
+        "approvedAtLabel": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["sent", "viewed"] },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "sentBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "studentId", "studentName", "studentGrade", "studentSection", "enrolledAt", "guardianName", "guardianPhone", "termTitle", "subjects", "totalScore", "averagePct", "overallLabel", "status", "sentAt", "sentBy"]
+    },
+    "TeacherDoc": {
+      "title": "TeacherDoc",
+      "description": "Faculty & staff directory record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "subject": {
+          "type": "string",
+          "enum": [
+            "القرآن الكريم",
+            "التلاوة",
+            "تجويد",
+            "التربية الإسلامية",
+            "الفقه",
+            "العقيدة",
+            "السيرة",
+            "الحديث",
+            "الفقه والعقيدة",
+            "السيرة والحديث",
+            "قراءة",
+            "نصوص",
+            "نحو",
+            "صرف",
+            "إملاء",
+            "تعبير",
+            "إنتاج الكتابي",
+            "الأدب",
+            "خط",
+            "نشيد",
+            "رسم",
+            "الرياضيات",
+            "اللغة الفرنسية",
+            "اللغة الإنجليزية",
+            "التاريخ",
+            "الجغرافيا",
+            "التاريخ والجغرافيا",
+            "الحاسب الآلي",
+            "اللغة العربية",
+            "العلوم والفيزياء",
+            "الفيزياء"
+          ]
+        },
+        "subjects": { "type": "array" },
+        "grades": { "type": "array" },
+        "assignedSections": { "type": "array" },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 250 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "roleTitle": { "type": "string", "maxLength": 60 },
+        "hireDate": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["على رأس العمل", "إجازة"] },
+        "weeklyHours": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "name", "subject", "grades", "phone", "status", "weeklyHours", "updatedAt", "createdBy"]
+    },
+    "ScheduleSlotDoc": {
+      "title": "ScheduleSlotDoc",
+      "description": "Weekly timetable class slot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "day": { "type": "string", "enum": ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"] },
+        "period": { "type": "number" },
+        "time": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "grade": { "type": "string", "maxLength": 40 },
+        "section": { "type": "string", "maxLength": 20 },
+        "semester": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "maxLength": 60 },
+        "teacherId": { "type": "string", "maxLength": 64 },
+        "teacherName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "day", "period", "time", "grade", "subject", "teacherName", "room", "updatedAt", "createdBy"]
+    },
+    "AnnouncementDoc": {
+      "title": "AnnouncementDoc",
+      "description": "Official school announcement including holidays and administrative notices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 20 },
+        "category": { "type": "string", "enum": ["إداري", "اختبارات", "أنشطة", "عطل"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "title", "body", "date", "category", "createdAt", "createdBy"]
+    },
+    "BookDoc": {
+      "title": "BookDoc",
+      "description": "School textbook inventory record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["religious", "academic"] },
+        "grade": { "type": "string", "maxLength": 40 },
+        "isbn": { "type": "string", "maxLength": 40 },
+        "totalCopies": { "type": "number" },
+        "availableCopies": { "type": "number" },
+        "shelfCode": { "type": "string", "maxLength": 30 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "title", "subject", "category", "grade", "totalCopies", "availableCopies", "updatedAt", "createdBy"]
+    },
+    "BookLoanDoc": {
+      "title": "BookLoanDoc",
+      "description": "Student textbook borrowing and return record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "bookId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "guardianUid": { "type": "string", "maxLength": 128 },
+        "quantity": { "type": "number" },
+        "borrowedAt": { "type": "string", "maxLength": 10 },
+        "dueDate": { "type": "string", "maxLength": 10 },
+        "returnedAt": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["مستعار", "مسترجع"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "bookId", "bookTitle", "studentId", "studentName", "quantity", "borrowedAt", "dueDate", "status", "updatedAt", "createdBy"]
+    },
+    "PaymentRecordDoc": {
+      "title": "PaymentRecordDoc",
+      "description": "Financial payment transaction & receipt record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "receiptNumber": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "grade": { "type": "string", "maxLength": 40 },
+        "guardianUid": { "type": "string", "maxLength": 128 },
+        "feeType": { "type": "string", "enum": ["رسوم التسجيل", "قسط دراسي", "كتب وأدوات", "أخرى"] },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["نقدي", "تحويل بنكي", "دفع عبر الهاتف"] },
+        "date": { "type": "string", "maxLength": 10 },
+        "note": { "type": "string", "maxLength": 300 },
+        "recordedByName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "receiptNumber", "studentId", "studentName", "grade", "feeType", "amount", "method", "date", "createdAt", "createdBy"]
+    },
+    "ClassroomDoc": {
+      "title": "ClassroomDoc",
+      "description": "Grade level section definition with capacity and assigned teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "grade": { "type": "string", "maxLength": 40 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "capacity": { "type": "number" },
+        "teacherId": { "type": "string", "maxLength": 64 },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "room": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "grade", "section", "name", "capacity", "updatedAt", "createdBy"]
+    },
+    "SchoolDocumentDoc": {
+      "title": "SchoolDocumentDoc",
+      "description": "Electronic archived student or administrative document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "docType": { "type": "string", "enum": ["ملف تلميذ", "شهادة مدرسية", "وصل تسجيل", "وثيقة إدارية"] },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "referenceNo": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "issueDate": { "type": "string", "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "attachmentUrl": { "type": "string", "maxLength": 200000 },
+        "archived": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "title", "docType", "referenceNo", "issueDate", "archived", "updatedAt", "createdBy"]
+    },
+    "SchoolNotificationDoc": {
+      "title": "SchoolNotificationDoc",
+      "description": "Targeted or broadcast notifications for absences, payments, holidays, and admin messages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["غياب", "دفع", "عطلة", "إداري", "عام"] },
+        "date": { "type": "string", "maxLength": 10 },
+        "audience": { "type": "string", "enum": ["all", "guardian"] },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "title", "body", "category", "date", "audience", "createdAt", "createdBy"]
+    },
+    "AuditLogDoc": {
+      "title": "AuditLogDoc",
+      "description": "Append-only operation audit log tracking who added, edited, deleted, graded, or recorded attendance and payments.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "action": { "type": "string", "enum": ["إضافة", "تعديل", "حذف", "دفعة", "استعارة", "إرجاع", "صلاحيات", "إشعار", "حضور", "علامات", "اعتماد", "مراسلة"] },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "entityLabel": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 500 },
+        "oldData": { "type": "object" },
+        "newData": { "type": "object" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "actorRole": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "clientTimestamp": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "entityType", "entityLabel", "actorUid", "actorName", "actorRole", "createdAt"]
+    },
+    "TimetableConfigDoc": {
+      "title": "TimetableConfigDoc",
+      "description": "School weekdays, entry/exit times, period durations, and break configuration.",
+      "type": "object",
+      "properties": {
+        "activeDays": { "type": "array" },
+        "entryTime": { "type": "string", "maxLength": 10 },
+        "exitTime": { "type": "string", "maxLength": 10 },
+        "periodDurationMin": { "type": "number" },
+        "breakAfterPeriod": { "type": "number" },
+        "breakDurationMin": { "type": "number" },
+        "periodsPerDay": { "type": "number" },
+        "periodSlots": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["activeDays", "entryTime", "exitTime", "periodDurationMin", "breakAfterPeriod", "breakDurationMin", "periodsPerDay", "updatedAt", "updatedBy"]
+    },
+    "GradingConfigDoc": {
+      "title": "GradingConfigDoc",
+      "description": "Configurable grading scale (/100 or /20), pass threshold, and subject weights.",
+      "type": "object",
+      "properties": {
+        "scaleType": { "type": "string", "enum": ["100", "20"] },
+        "passThresholdPct": { "type": "number" },
+        "subjectWeights": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["scaleType", "passThresholdPct", "subjectWeights", "updatedAt", "updatedBy"]
+    },
+    "StaffMemberDoc": {
+      "title": "StaffMemberDoc",
+      "description": "Non-teaching school employee record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 250 },
+        "jobTitle": { "type": "string", "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 80 },
+        "hireDate": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["على رأس العمل", "إجازة"] },
+        "workLog": { "type": "string", "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "name", "phone", "jobTitle", "department", "hireDate", "status", "updatedAt", "createdBy"]
+    },
+    "StaffAttendanceEntryDoc": {
+      "title": "StaffAttendanceEntryDoc",
+      "description": "Daily attendance status entry for a staff member.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 10 },
+        "staffId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["حاضر", "غائب", "متأخر", "بعذر"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["date", "staffId", "status", "updatedAt", "updatedBy"]
+    },
+    "RoleDossierDoc": {
+      "title": "RoleDossierDoc",
+      "description": "Independent administrative role dossier with append-only history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["director", "vice_director", "secretary", "teacher", "accountant", "employee"] },
+        "roleType": { "type": "string", "enum": ["director", "vice_director", "secretary", "teacher", "accountant", "employee"] },
+        "holderUid": { "type": "string", "maxLength": 128 },
+        "holderName": { "type": "string", "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 150 },
+        "specialtyOrDept": { "type": "string", "maxLength": 100 },
+        "responsibilities": { "type": "array" },
+        "dailyActivities": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "reportsSummary": { "type": "string", "maxLength": 1000 },
+        "createdAtLabel": { "type": "string", "maxLength": 40 },
+        "updatedAtLabel": { "type": "string", "maxLength": 40 },
+        "history": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "roleType", "holderName", "responsibilities", "dailyActivities", "createdAtLabel", "updatedAtLabel", "history", "updatedAt", "updatedBy"]
+    },
+    "CommunicationLogDoc": {
+      "title": "CommunicationLogDoc",
+      "description": "Sent or scheduled WhatsApp text/voice and SMS broadcast record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "channel": { "type": "string", "enum": ["whatsapp_text", "whatsapp_voice", "sms"] },
+        "targetGroup": { "type": "string", "enum": ["all", "teachers", "staff", "guardians", "students_guardians", "leadership", "class"] },
+        "targetGrade": { "type": "string", "maxLength": 40 },
+        "targetSection": { "type": "string", "maxLength": 20 },
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 1500 },
+        "audioDataUrl": { "type": "string", "maxLength": 450000 },
+        "audioMimeType": { "type": "string", "maxLength": 60 },
+        "audioDurationSec": { "type": "number" },
+        "recipientsCount": { "type": "number" },
+        "recipientsPreview": { "type": "array" },
+        "scheduledForIso": { "type": "string", "maxLength": 40 },
+        "deliveryStatus": { "type": "string", "enum": ["queued", "scheduled", "sent", "partial", "failed", "api_unconfigured"] },
+        "providerResponse": { "type": "string", "maxLength": 300 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "sentAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "idempotencyKey", "channel", "targetGroup", "recipientsCount", "recipientsPreview", "deliveryStatus", "senderUid", "senderName", "createdAtIso", "createdAt"]
+    },
+    "MessagingPreferenceDoc": {
+      "title": "MessagingPreferenceDoc",
+      "description": "Recipient opt-in / opt-out preferences for WhatsApp and SMS.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "ownerName": { "type": "string", "maxLength": 100 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "whatsappOptIn": { "type": "boolean" },
+        "smsOptIn": { "type": "boolean" },
+        "updatedAtIso": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "phone", "whatsappOptIn", "smsOptIn", "updatedAtIso", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Authorized admin UIDs managed by the bootstrapped super admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Non-PII registered user accounts, roles, permissions, and guardian child metadata."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII accessible only to the account owner and admins."
+    },
+    "/schoolSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolInfoDoc" },
+      "description": "School metadata configuration including logo, currency, and semesters."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentDoc" },
+      "description": "School student directory."
+    },
+    "/attendanceEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/AttendanceEntryDoc" },
+      "description": "Student daily attendance entries."
+    },
+    "/teacherAttendance/{entryId}": {
+      "schema": { "$ref": "#/entities/TeacherAttendanceEntryDoc" },
+      "description": "Teacher & staff daily attendance entries."
+    },
+    "/grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/GradeDoc" },
+      "description": "Student subject grade records (religious and academic)."
+    },
+    "/reportCards/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportCardDoc" },
+      "description": "Dispatched student grade report cards."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherDoc" },
+      "description": "Faculty & staff directory."
+    },
+    "/schedule/{slotId}": {
+      "schema": { "$ref": "#/entities/ScheduleSlotDoc" },
+      "description": "Weekly timetable slots."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/AnnouncementDoc" },
+      "description": "Official school announcements."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/BookDoc" },
+      "description": "School textbook inventory."
+    },
+    "/bookLoans/{loanId}": {
+      "schema": { "$ref": "#/entities/BookLoanDoc" },
+      "description": "Textbook borrowing and return history."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecordDoc" },
+      "description": "Student tuition & fee payment receipts."
+    },
+    "/classrooms/{classId}": {
+      "schema": { "$ref": "#/entities/ClassroomDoc" },
+      "description": "Classrooms, sections, capacity limits, and assigned teachers."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/SchoolDocumentDoc" },
+      "description": "Electronic documents and student records archive."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/SchoolNotificationDoc" },
+      "description": "Guardian & staff notifications (absence, payment, holidays, admin messages)."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogDoc" },
+      "description": "Append-only audit trail of additions, updates, and deletions."
+    },
+    "/staffMembers/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMemberDoc" },
+      "description": "Non-teaching staff members directory."
+    },
+    "/staffAttendance/{entryId}": {
+      "schema": { "$ref": "#/entities/StaffAttendanceEntryDoc" },
+      "description": "Daily attendance records for non-teaching staff."
+    },
+    "/roleDossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/RoleDossierDoc" },
+      "description": "5 independent administrative role dossiers with append-only history."
+    },
+    "/communicationLogs/{messageId}": {
+      "schema": { "$ref": "#/entities/CommunicationLogDoc" },
+      "description": "Sent or scheduled WhatsApp text/voice and SMS broadcasts."
+    },
+    "/messagingPreferences/{prefId}": {
+      "schema": { "$ref": "#/entities/MessagingPreferenceDoc" },
+      "description": "Recipient opt-in / opt-out preferences for WhatsApp and SMS."
+    }
+  }
+}

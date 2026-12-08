@@ -1,0 +1,6 @@
+{
+  "name": "منار للإدارة المدرسية",
+  "description": "نظام متكامل للإدارة المدرسية قابل للتنزيل والعمل دون اتصال على جميع الأجهزة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
